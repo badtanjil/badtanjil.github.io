@@ -18,7 +18,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Serif:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons/css/academicons.min.css">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 
@@ -117,6 +117,73 @@
         <p>My research advances scientific machine learning for multi-physics simulation, combining physics-constrained neural networks with data-driven sub-grid-scale closure modeling to capture spatiotemporal atmospheric boundary layer dynamics. I develop invariance-embedded machine learning surrogates and integrate them into large-scale CFD solvers such as WRF, using high-performance computing to run high-fidelity hurricane boundary layer simulations at scale.</p>
         <p>I am a postdoctoral researcher in the Harold Vance Department of Petroleum Engineering at Texas A&amp;M University, where I started in October 2026. I work with Dr. Wencheng Jin on an Office of Naval Research (ONR) supported project that develops machine-learning-accelerated modeling and forecasting of coastal hydro-morphodynamics during extreme events, in collaboration with Deltares. I completed my PhD in Mechanical Engineering at the University of Maryland, Baltimore County in June 2026, advised by Dr. Meilin Yu. My dissertation covered model development, <i>a priori</i> assessment, and <i>a posteriori</i> tests of these closures inside WRF.</p>
         <p>I also work with radar and remote sensing datasets, high-performance GPU computing, and physics-informed neural networks for environmental systems. My broader interests include hurricane hazard modeling, climate resilience, and integrating machine learning with large-scale numerical prediction systems.</p>
+      </div>
+    </section>
+
+    <section class="section panel" id="research">
+      <h2>Research</h2>
+      <div class="rcards">
+
+        <article class="rcard">
+          <svg class="sch" viewBox="0 0 280 200" role="img" aria-label="Hurricane closure schematic" focusable="false">
+          <defs><marker id="hurricane-a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" class="sch__head"/></marker></defs>
+          <rect class="sch__box" x="14" y="8" width="196" height="34" rx="7"/><text class="sch__txt" x="112" y="29" text-anchor="middle">Resolved WRF fields</text>
+          <path class="sch__line" d="M112 42 V57" marker-end="url(#hurricane-a)"/>
+          <rect class="sch__box" x="14" y="58" width="196" height="34" rx="7"/><text class="sch__txt" x="112" y="79" text-anchor="middle">Strain and rotation invariants</text>
+          <path class="sch__line" d="M112 92 V107" marker-end="url(#hurricane-a)"/>
+          <rect class="sch__box sch__box--hl" x="14" y="108" width="196" height="34" rx="7"/><text class="sch__txt" x="112" y="129" text-anchor="middle">Classifier: backscatter or not</text>
+          <path class="sch__line" d="M112 142 V157" marker-end="url(#hurricane-a)"/>
+          <rect class="sch__box" x="14" y="158" width="196" height="34" rx="7"/><text class="sch__txt" x="112" y="179" text-anchor="middle">Regressor: eddy viscosity</text>
+          <path class="sch__line sch__line--dash" d="M210 175 H250 V25 H212" marker-end="url(#hurricane-a)"/>
+          <text class="sch__note" transform="translate(268 100) rotate(-90)" text-anchor="middle">next time step</text>
+          </svg>
+          <div class="rcard__body">
+            <h3>Turbulence closures for hurricane boundary layers</h3>
+            <p>Neural-network models of sub-grid-scale stress built on strain and rotation invariants, so they respect rotational invariance, and coupled into WRF to represent energy backscatter. Developed with Dr. Meilin Yu, with NOAA&rsquo;s Hurricane Research Division.</p>
+            <p class="rcard__links"><a href="https://doi.org/10.1002/fld.70097" target="_blank" rel="noopener">Paper I (IJNMF)</a><a href="publications.html">All publications</a></p>
+          </div>
+        </article>
+
+        <article class="rcard">
+          <svg class="sch" viewBox="0 0 280 200" role="img" aria-label="Coastal forecasting schematic" focusable="false">
+          <defs><marker id="coastal-a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" class="sch__head"/></marker></defs>
+          <rect class="sch__box" x="14" y="8" width="196" height="34" rx="7"/><text class="sch__txt" x="112" y="29" text-anchor="middle">Storm forcing, bathymetry</text>
+          <path class="sch__line" d="M112 42 V57" marker-end="url(#coastal-a)"/>
+          <rect class="sch__box" x="14" y="58" width="196" height="34" rx="7"/><text class="sch__txt" x="112" y="79" text-anchor="middle">Coarse-grid XBeach on GPU</text>
+          <path class="sch__line" d="M112 92 V107" marker-end="url(#coastal-a)"/>
+          <rect class="sch__box sch__box--hl" x="14" y="108" width="196" height="34" rx="7"/><text class="sch__txt" x="112" y="129" text-anchor="middle">Physics-constrained correction</text>
+          <path class="sch__line" d="M112 142 V157" marker-end="url(#coastal-a)"/>
+          <rect class="sch__box" x="14" y="158" width="196" height="34" rx="7"/><text class="sch__txt" x="112" y="179" text-anchor="middle">Wave height and setup</text>
+          
+          </svg>
+          <div class="rcard__body">
+            <h3>Faster coastal storm forecasting</h3>
+            <p>A GPU port of XBeach combined with a learned, physics-constrained correction, so that a coarse grid can do the work of a finer one. Part of an ONR-supported project with Dr. Wencheng Jin and Deltares.</p>
+            <p class="rcard__links"><a href="AGU26_poster.pdf" target="_blank" rel="noopener">AGU26 poster</a><a href="news.html#talks">Talk and poster news</a></p>
+          </div>
+        </article>
+
+        <article class="rcard">
+          <svg class="sch" viewBox="0 0 280 200" role="img" aria-label="Wind cybersecurity schematic" focusable="false">
+          <defs><marker id="wind-a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" class="sch__head"/></marker></defs>
+          <rect class="sch__box" x="14" y="8" width="196" height="34" rx="7"/><text class="sch__txt" x="112" y="29" text-anchor="middle">SCADA and ODE turbine data</text>
+          <path class="sch__line" d="M112 42 V57" marker-end="url(#wind-a)"/>
+          <rect class="sch__box" x="14" y="58" width="196" height="34" rx="7"/><text class="sch__txt" x="112" y="79" text-anchor="middle">LSTM power prediction</text>
+          <path class="sch__line" d="M112 92 V107" marker-end="url(#wind-a)"/>
+          <rect class="sch__box sch__box--hl" x="14" y="108" width="196" height="34" rx="7"/><text class="sch__txt" x="112" y="129" text-anchor="middle">Physics-informed detector</text>
+          <path class="sch__line" d="M112 142 V157" marker-end="url(#wind-a)"/>
+          <rect class="sch__box" x="14" y="158" width="196" height="34" rx="7"/><text class="sch__txt" x="112" y="179" text-anchor="middle">Stealthy attack flagged</text>
+          <path class="sch__line sch__line--dash sch__line--warn" d="M262 75 H216 L190 75" marker-end="url(#wind-a)"/>
+          <text class="sch__note sch__note--warn" x="238" y="62" text-anchor="middle">stealthy</text>
+          <text class="sch__note sch__note--warn" x="238" y="94" text-anchor="middle">attack</text>
+          </svg>
+          <div class="rcard__body">
+            <h3>Cyber-attack detection for wind turbines</h3>
+            <p>Physics-informed learning for finding stealthy, long-term attacks on SCADA data, using ODE turbine models to generate training data and to test detectors against attacks designed to look normal.</p>
+            <p class="rcard__links"><a href="https://doi.org/10.1109/BigData66926.2025.11401718" target="_blank" rel="noopener">IEEE BigData 2025</a><a href="publications.html">All publications</a></p>
+          </div>
+        </article>
+
       </div>
     </section>
 

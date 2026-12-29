@@ -1018,3 +1018,29 @@ figcaption {
   .js .reveal { opacity: 1; transform: none; transition: none; }
 }
 @media print { .js .reveal { opacity: 1; transform: none; } }
+
+/* Research cards (home) */
+.rcards { display: grid; gap: 0; }
+.rcard {
+  display: grid; grid-template-columns: 280px 1fr; gap: 8px 28px; align-items: center;
+  padding: 22px 0; border-top: 1px solid var(--line-soft);
+}
+.rcard:first-child { border-top: 0; padding-top: 6px; }
+.rcard:last-child { padding-bottom: 0; }
+.rcard h3 { margin: 0 0 8px; font-size: 1.05rem; }
+.rcard p { margin: 0 0 10px; color: var(--ink-dim); max-width: var(--measure); }
+.rcard__links { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.9rem; margin: 0; }
+.sch { width: 100%; height: auto; display: block; }
+.sch__box { fill: #181818; stroke: var(--line); stroke-width: 1; }
+.sch__box--hl { fill: var(--accent-wash); stroke: var(--accent-edge); }
+.sch__txt { fill: var(--ink); font-size: 10.5px; font-family: inherit; }
+.sch__note { fill: var(--ink-faint); font-size: 9.5px; font-family: inherit; }
+.sch__note--warn { fill: #e0a458; }
+.sch__line { fill: none; stroke: var(--ink-faint); stroke-width: 1.2; }
+.sch__line--dash { stroke-dasharray: 3 3; }
+.sch__line--warn { stroke: #e0a458; }
+.sch__head { fill: var(--ink-faint); }
+@media (max-width: 700px) {
+  .rcard { grid-template-columns: 1fr; }
+  .sch { max-width: 300px; }
+}
