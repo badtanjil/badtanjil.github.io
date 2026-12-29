@@ -95,19 +95,43 @@
     setCurrent(sections[0].id);
   }
 
-  /* --- Publication filter ------------------------------------- */
+  /* --- Publication filter and search -------------------------- */
   var filters = document.querySelector('[data-filters]');
 
   if (filters) {
     var items = Array.prototype.slice.call(document.querySelectorAll('.pub[data-kind]'));
     var count = filters.querySelector('[data-count]');
     var groups = Array.prototype.slice.call(document.querySelectorAll('.section[data-kind]'));
+    var tools = document.querySelector('[data-tools]');
+    var searchBox = document.querySelector('[data-search]');
+    var topicSel = document.querySelector('[data-topic]');
+    var yearSel = document.querySelector('[data-year]');
+    var reset = document.querySelector('[data-reset]');
+    var empty = document.querySelector('[data-empty]');
+    var state = { kind: 'all', topic: 'all', year: 'all', q: '' };
 
-    var apply = function (kind) {
+    var yearOf = function (item) {
+      var m = (item.querySelector('.pub__year') || {}).textContent;
+      m = m && m.match(/(19|20)\d\d/);
+      return m ? m[0] : '';
+    };
+
+    items.forEach(function (item) {
+      item._text = item.textContent.replace(/\s+/g, ' ').toLowerCase();
+      item._year = yearOf(item);
+    });
+
+    var apply = function () {
       var shown = 0;
+      var terms = state.q.toLowerCase().split(/\s+/).filter(Boolean);
 
       items.forEach(function (item) {
-        var match = kind === 'all' || item.dataset.kind === kind;
+        var topics = (item.dataset.topics || '').split(' ');
+        var match =
+          (state.kind === 'all' || item.dataset.kind === state.kind) &&
+          (state.topic === 'all' || topics.indexOf(state.topic) !== -1) &&
+          (state.year === 'all' || item._year === state.year) &&
+          terms.every(function (t) { return item._text.indexOf(t) !== -1; });
         item.hidden = !match;
         if (match) shown++;
       });
@@ -121,8 +145,11 @@
         if (entry && entry.parentElement) entry.parentElement.hidden = !any;
       });
 
-      if (count) {
-        count.textContent = shown + (shown === 1 ? ' item' : ' items');
+      if (count) count.textContent = shown + (shown === 1 ? ' item' : ' items');
+      if (empty) empty.hidden = shown !== 0;
+      if (reset) {
+        reset.hidden = state.kind === 'all' && state.topic === 'all' &&
+                       state.year === 'all' && !state.q;
       }
     };
 
@@ -131,11 +158,40 @@
         filters.querySelectorAll('.chip').forEach(function (c) {
           c.setAttribute('aria-pressed', String(c === chip));
         });
-        apply(chip.dataset.kind);
+        state.kind = chip.dataset.kind;
+        apply();
       });
     });
 
-    apply('all');
+    // Topic, year and text search are added by script, so the kind chips
+    // keep working on their own if this part ever fails to load.
+    if (tools && searchBox && topicSel && yearSel) {
+      var years = {};
+      items.forEach(function (i) { if (i._year) years[i._year] = true; });
+      Object.keys(years).sort().reverse().forEach(function (y) {
+        var o = document.createElement('option');
+        o.value = y; o.textContent = y;
+        yearSel.appendChild(o);
+      });
+      tools.hidden = false;
+
+      searchBox.addEventListener('input', function () { state.q = searchBox.value.trim(); apply(); });
+      topicSel.addEventListener('change', function () { state.topic = topicSel.value; apply(); });
+      yearSel.addEventListener('change', function () { state.year = yearSel.value; apply(); });
+
+      if (reset) {
+        reset.addEventListener('click', function () {
+          state = { kind: 'all', topic: 'all', year: 'all', q: '' };
+          searchBox.value = ''; topicSel.value = 'all'; yearSel.value = 'all';
+          filters.querySelectorAll('.chip').forEach(function (c) {
+            c.setAttribute('aria-pressed', String(c.dataset.kind === 'all'));
+          });
+          apply();
+        });
+      }
+    }
+
+    apply();
   }
 
   /* --- Lightbox for gallery images ---------------------------- */
@@ -207,5 +263,127 @@
       var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
     });
+  }
+
+  /* --- Scroll reveals ----------------------------------------- */
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if ('IntersectionObserver' in window && !reduceMotion) {
+    document.documentElement.classList.add('js');
+    var targets = document.querySelectorAll('main .panel, main .entry, main .pub, .page-head, .site-foot');
+    var seen = new IntersectionObserver(function (entries, obs) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add('is-in'); obs.unobserve(en.target); }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.04 });
+
+    targets.forEach(function (t) {
+      // Anything already on screen, or reached by a link, shows at once.
+      var r = t.getBoundingClientRect();
+      if (r.top < window.innerHeight * 0.95) { t.classList.add('reveal', 'is-in'); return; }
+      t.classList.add('reveal');
+      seen.observe(t);
+    });
+
+    // A jump to #section must never land on hidden content.
+    window.addEventListener('hashchange', function () {
+      document.querySelectorAll('.reveal:not(.is-in)').forEach(function (t) { t.classList.add('is-in'); });
+    });
+  }
+
+  /* --- Hero vortex: slow differential rotation + gentle parallax */
+  var flow = document.querySelector('.hero__flow');
+
+  if (flow && !reduceMotion) {
+    var rings = Array.prototype.slice.call(flow.querySelectorAll('ellipse'));
+    var group = flow.querySelector('g');
+    var base = rings.map(function (el) {
+      var m = (el.getAttribute('transform') || '').match(/rotate\(([-\d.]+)\)/);
+      return m ? parseFloat(m[1]) : 0;
+    });
+    var origin = group.getAttribute('transform') || '';
+    var px = 0, py = 0, tx = 0, ty = 0, start = null, raf = 0, onScreen = true;
+
+    var frame = function (now) {
+      if (start === null) start = now;
+      var t = (now - start) / 1000;
+      // Inner rings turn faster than outer ones, like a real vortex.
+      rings.forEach(function (el, i) {
+        var rate = 3.2 / (1 + i * 0.45);          // degrees per second
+        el.setAttribute('transform', 'rotate(' + (base[i] + t * rate).toFixed(2) + ')');
+      });
+      px += (tx - px) * 0.04; py += (ty - py) * 0.04;
+      group.setAttribute('transform', origin + ' translate(' + px.toFixed(1) + ' ' + py.toFixed(1) + ')');
+      raf = requestAnimationFrame(frame);
+    };
+
+    var run = function () {
+      var want = onScreen && !document.hidden;
+      if (want && !raf) raf = requestAnimationFrame(frame);
+      if (!want && raf) { cancelAnimationFrame(raf); raf = 0; }
+    };
+
+    document.addEventListener('visibilitychange', run);
+    new IntersectionObserver(function (es) { onScreen = es[0].isIntersecting; run(); }).observe(flow);
+
+    var hero = flow.parentElement;
+    hero.addEventListener('pointermove', function (e) {
+      var r = hero.getBoundingClientRect();
+      tx = ((e.clientX - r.left) / r.width - 0.5) * -26;
+      ty = ((e.clientY - r.top) / r.height - 0.5) * -16;
+    });
+    hero.addEventListener('pointerleave', function () { tx = 0; ty = 0; });
+    run();
+  }
+
+  /* --- Latest strip: read the newest entries from news.html ---- */
+  var latest = document.querySelector('[data-latest]');
+
+  if (latest && window.fetch) {
+    var months = ['january','february','march','april','may','june','july','august',
+                  'september','october','november','december'];
+    var parseDate = function (s) {
+      var m = s.toLowerCase().match(/(?:(\d{1,2})\s+)?([a-z]+)\s+(\d{4})/);
+      if (!m || months.indexOf(m[2]) < 0) return 0;
+      return new Date(+m[3], months.indexOf(m[2]), m[1] ? +m[1] : 1).getTime();
+    };
+
+    fetch('news.html', { cache: 'no-cache' })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+      .then(function (html) {
+        var doc = new DOMParser().parseFromString(html, 'text/html');
+        var found = [];
+        doc.querySelectorAll('main .section[id]').forEach(function (sec) {
+          if (sec.id === 'press') return;
+          sec.querySelectorAll('li.entry').forEach(function (li, idx) {
+            var d = li.querySelector('.entry__date');
+            var t = li.querySelector('.entry__title');
+            if (!d || !t) return;
+            found.push({
+              when: parseDate(d.textContent), date: d.textContent.trim(),
+              title: t.textContent.trim(), section: sec.id,
+              label: (sec.querySelector('h2') || {}).textContent || '', order: found.length
+            });
+          });
+        });
+        found.sort(function (a, b) { return b.when - a.when || a.order - b.order; });
+        var top = found.filter(function (f) { return f.when; }).slice(0, 3);
+        if (!top.length) return;
+
+        var ul = latest.querySelector('.latest__list');
+        top.forEach(function (f) {
+          var li = document.createElement('li');
+          li.className = 'latest__item';
+          var a = document.createElement('a');
+          a.href = 'news.html#' + f.section;
+          var d = document.createElement('span'); d.className = 'latest__date'; d.textContent = f.date;
+          var t = document.createElement('span'); t.className = 'latest__title'; t.textContent = f.title;
+          var tag = document.createElement('span'); tag.className = 'latest__tag'; tag.textContent = f.label.trim();
+          t.appendChild(tag);
+          a.appendChild(d); a.appendChild(t); li.appendChild(a); ul.appendChild(li);
+        });
+        latest.hidden = false;
+      })
+      .catch(function () { /* leave the strip hidden */ });
   }
 })();

@@ -12,7 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Serif:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons/css/academicons.min.css">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 
@@ -63,10 +63,33 @@
       <span class="filters__count" data-count aria-live="polite"></span>
     </div>
 
+    <div class="filters filters--tools" data-tools hidden>
+      <label class="search">
+        <span class="visually-hidden">Search publications</span>
+        <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+        <input type="search" data-search placeholder="Search title, author, venue" autocomplete="off">
+      </label>
+      <label class="select">
+        <span class="visually-hidden">Topic</span>
+        <select data-topic>
+          <option value="all">All topics</option>
+          <option value="hurricane">Hurricanes and turbulence</option>
+          <option value="coastal">Coastal modeling</option>
+          <option value="wind">Wind energy</option>
+        </select>
+      </label>
+      <label class="select">
+        <span class="visually-hidden">Year</span>
+        <select data-year><option value="all">All years</option></select>
+      </label>
+      <button class="chip chip--reset" type="button" data-reset hidden>Clear</button>
+    </div>
+    <p class="empty" data-empty hidden>No matching items. Try clearing a filter.</p>
+
     <section class="section" id="journal" data-kind="journal" data-nav-label="Journal articles">
       <h2>Journal articles</h2>
       <ol class="pubs">
-        <li class="pub" data-kind="journal">
+        <li class="pub" data-topics="hurricane" data-kind="journal">
           <div class="pub__year">2026</div>
           <div>
             <p class="pub__title">Invariance-embedded machine learning sub-grid-scale stress models for mesoscale hurricane boundary layer flow simulation I: model development and <i>a priori</i> studies</p>
@@ -77,7 +100,7 @@
             </p>
           </div>
         </li>
-        <li class="pub" data-kind="journal">
+        <li class="pub" data-topics="hurricane" data-kind="journal">
           <div class="pub__year">2026</div>
           <div>
             <p class="pub__title">Invariance-embedded machine learning sub-grid-scale stress models for mesoscale hurricane boundary layer flow simulation: <i>a posteriori</i> integration and evaluation</p>
@@ -88,7 +111,7 @@
             </p>
           </div>
         </li>
-        <li class="pub" data-kind="journal">
+        <li class="pub" data-topics="wind" data-kind="journal">
           <div class="pub__year">2026</div>
           <div>
             <p class="pub__title">Detecting stealthy cyber attacks on wind energy assets with ODE physics-informed learning and adversarial hardening</p>
@@ -99,7 +122,7 @@
             </p>
           </div>
         </li>
-        <li class="pub" data-kind="journal">
+        <li class="pub" data-topics="hurricane" data-kind="journal">
           <div class="pub__year">2022</div>
           <div>
             <p class="pub__title">The effects of numerical dissipation on hurricane rapid intensification with observational heating</p>
@@ -116,7 +139,7 @@
     <section class="section" id="conference" data-kind="conference" data-nav-label="Conference papers">
       <h2>Conference papers</h2>
       <ol class="pubs">
-        <li class="pub" data-kind="conference">
+        <li class="pub" data-topics="hurricane" data-kind="conference">
           <div class="pub__year">2026</div>
           <div>
             <p class="pub__title">Semi-<i>a priori</i> evaluation of backscatter-admitting machine learning sub-grid scale models in WRF hurricane simulations</p>
@@ -127,7 +150,7 @@
             </p>
           </div>
         </li>
-        <li class="pub" data-kind="conference">
+        <li class="pub" data-topics="hurricane" data-kind="conference">
           <div class="pub__year">2026</div>
           <div>
             <p class="pub__title">A baseline <i>a posteriori</i> evaluation of machine-learning-predicted eddy viscosity fields in mesoscale hurricane boundary layer simulations</p>
@@ -138,7 +161,7 @@
             </p>
           </div>
         </li>
-        <li class="pub" data-kind="conference">
+        <li class="pub" data-topics="wind" data-kind="conference">
           <div class="pub__year">2025</div>
           <div>
             <p class="pub__title">Physics-informed machine learning for detecting stealthy long-term cyber attacks on wind energy systems</p>
@@ -149,7 +172,7 @@
             </p>
           </div>
         </li>
-        <li class="pub" data-kind="conference">
+        <li class="pub" data-topics="hurricane" data-kind="conference">
           <div class="pub__year">2025</div>
           <div>
             <p class="pub__title">Evaluating machine learning-enhanced sub-grid scale stress models with invariance embedding for mesoscale hurricane boundary layer flows</p>
@@ -160,7 +183,7 @@
             </p>
           </div>
         </li>
-        <li class="pub" data-kind="conference">
+        <li class="pub" data-topics="hurricane" data-kind="conference">
           <div class="pub__year">2025</div>
           <div>
             <p class="pub__title">Comparison of several machine-learning-enhanced sub-grid scale stress models for mesoscale hurricane boundary layer flow simulation</p>
@@ -172,7 +195,7 @@
             </p>
           </div>
         </li>
-        <li class="pub" data-kind="conference">
+        <li class="pub" data-topics="hurricane" data-kind="conference">
           <div class="pub__year">2023</div>
           <div>
             <p class="pub__title">Sub-grid scale modeling of mesoscale hurricane boundary layer flows using machine learning</p>
@@ -189,7 +212,7 @@
     <section class="section" id="talks" data-kind="talk" data-nav-label="Talks and posters">
       <h2>Talks and posters</h2>
       <ol class="pubs">
-        <li class="pub" data-kind="talk">
+        <li class="pub" data-topics="coastal" data-kind="talk">
           <div class="pub__year">Dec 2026</div>
           <div>
             <p class="pub__title"><a class="pub__title-link" href="AGU26_poster.pdf" target="_blank" rel="noopener">Physics-constrained learned closure of the directional wave-action equation for accelerated coastal forecasting</a></p>
@@ -200,7 +223,7 @@
             </p>
           </div>
         </li>
-        <li class="pub" data-kind="talk">
+        <li class="pub" data-topics="hurricane coastal wind" data-kind="talk">
           <div class="pub__year">Oct 2026</div>
           <div>
             <p class="pub__title">Physics-informed machine learning and high-performance computing for hurricanes, coastal hazards, and wind energy systems</p>
@@ -212,7 +235,7 @@
             </p>
           </div>
         </li>
-        <li class="pub" data-kind="talk">
+        <li class="pub" data-topics="hurricane" data-kind="talk">
           <div class="pub__year">May 2026</div>
           <div>
             <p class="pub__title">Machine learning-enhanced turbulence modeling for hurricane boundary layer simulations</p>
@@ -224,7 +247,7 @@
             </p>
           </div>
         </li>
-        <li class="pub" data-kind="talk">
+        <li class="pub" data-topics="wind" data-kind="talk">
           <div class="pub__year">May 2026</div>
           <div>
             <p class="pub__title">Data-driven modeling of dynamic stall in vertical-axis wind turbines</p>
@@ -236,7 +259,7 @@
             </p>
           </div>
         </li>
-        <li class="pub" data-kind="talk">
+        <li class="pub" data-topics="hurricane wind" data-kind="talk">
           <div class="pub__year">Feb 2026</div>
           <div>
             <p class="pub__title"><a class="pub__title-link" href="https://my3.my.umbc.edu/groups/me/events/151024" target="_blank" rel="noopener">Physics-informed machine learning for turbulence, hurricanes, and wind-energy cybersecurity</a></p>
@@ -247,7 +270,7 @@
             </p>
           </div>
         </li>
-        <li class="pub" data-kind="talk">
+        <li class="pub" data-topics="hurricane" data-kind="talk">
           <div class="pub__year">May 2025</div>
           <div>
             <p class="pub__title"><a class="pub__title-link" href="https://engineering.jhu.edu/ceafm/annual-symposia/" target="_blank" rel="noopener">Invariance-embedded machine learning sub-grid-scale stress models for mesoscale hurricane boundary layer simulations</a></p>
@@ -258,7 +281,7 @@
             </p>
           </div>
         </li>
-        <li class="pub" data-kind="talk">
+        <li class="pub" data-topics="wind" data-kind="talk">
           <div class="pub__year">Apr 2025</div>
           <div>
             <p class="pub__title">Stealthy long-term cyber attacks detection on wind turbines using physics-informed neural networks</p>
@@ -270,7 +293,7 @@
             </p>
           </div>
         </li>
-        <li class="pub" data-kind="talk">
+        <li class="pub" data-topics="hurricane" data-kind="talk">
           <div class="pub__year">Apr 2025</div>
           <div>
             <p class="pub__title">Assessment of invariance-embedded machine learning models for sub-grid scale stress in mesoscale hurricane boundary layer flows</p>
@@ -281,7 +304,7 @@
             </p>
           </div>
         </li>
-        <li class="pub" data-kind="talk">
+        <li class="pub" data-topics="hurricane" data-kind="talk">
           <div class="pub__year">Apr 2024</div>
           <div>
             <p class="pub__title">Sub-grid scale modeling of mesoscale hurricane boundary layer flows using machine learning</p>
@@ -292,7 +315,7 @@
             </p>
           </div>
         </li>
-        <li class="pub" data-kind="talk">
+        <li class="pub" data-topics="hurricane" data-kind="talk">
           <div class="pub__year">Dec 2021</div>
           <div>
             <p class="pub__title">The effects of numerical dissipation on hurricane rapid intensification with observational heating</p>
@@ -303,7 +326,7 @@
             </p>
           </div>
         </li>
-        <li class="pub" data-kind="talk">
+        <li class="pub" data-topics="hurricane" data-kind="talk">
           <div class="pub__year">Dec 2020</div>
           <div>
             <p class="pub__title">The effects of numerical dissipation on simulating hurricane intensification in a realistic regime</p>
@@ -314,7 +337,7 @@
             </p>
           </div>
         </li>
-        <li class="pub" data-kind="talk">
+        <li class="pub" data-topics="hurricane" data-kind="talk">
           <div class="pub__year">Nov 2020</div>
           <div>
             <p class="pub__title">The effects of numerical dissipation on simulating hurricane intensification in a realistic regime</p>
@@ -350,6 +373,6 @@
 
 <button class="to-top" type="button" aria-label="Back to top"><i class="fas fa-arrow-up" aria-hidden="true"></i></button>
 
-<script src="site.js"></script>
+<script src="site.js?v=3"></script>
 </body>
 </html>
