@@ -18,7 +18,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Serif:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons/css/academicons.min.css">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 
@@ -85,6 +85,18 @@
   </div>
 </section>
 
+<nav class="jump" aria-label="On this page">
+  <div class="jump__inner">
+    <a href="#latest">Latest</a>
+    <a href="#about">About</a>
+    <a href="#research">Research</a>
+    <a href="#selected">Publications</a>
+    <a href="#education">Education</a>
+    <a href="#experience">Experience</a>
+    <a href="#skills">Skills</a>
+  </div>
+</nav>
+
 <div class="layout layout--home">
 
   <aside class="rail" aria-label="Profile">
@@ -140,7 +152,21 @@
           <div class="rcard__body">
             <h3>Turbulence closures for hurricane boundary layers</h3>
             <p>Neural-network models of sub-grid-scale stress built on strain and rotation invariants, so they respect rotational invariance, and coupled into WRF to represent energy backscatter. Developed with Dr. Meilin Yu, with NOAA&rsquo;s Hurricane Research Division.</p>
+            <button class="rcard__toggle" type="button" aria-expanded="false">Show diagram</button>
             <p class="rcard__links"><a href="https://doi.org/10.1002/fld.70097" target="_blank" rel="noopener">Paper I (IJNMF)</a><a href="publications.html">All publications</a></p>
+          <details class="more rcard__figs">
+            <summary>Figures from the paper</summary>
+            <div class="figs">
+              <figure>
+                <img src="fig_sgs_framework.jpg" alt="Diagram of the classify-then-regress machine learning framework for sub-grid-scale stress" data-zoom loading="lazy">
+                <figcaption>Classify-then-regress framework. Strain and rotation invariants are embedded in the input, a classifier separates regions of strong energy transfer, and a regression model predicts the Smagorinsky coefficient there. From Hasan, Yu and Oates, <i>Int. J. Numer. Methods Fluids</i> (2026).</figcaption>
+              </figure>
+              <figure>
+                <img src="fig_sgs_spectra.jpg" alt="Kinetic energy spectra of hurricane boundary layer LES data before and after Gaussian filtering" data-zoom loading="lazy">
+                <figcaption>Kinetic energy spectra of the high-resolution simulation data before and after Gaussian filtering, with the &minus;5/3 slope for reference. From Hasan, Yu and Oates, <i>Int. J. Numer. Methods Fluids</i> (2026).</figcaption>
+              </figure>
+            </div>
+          </details>
           </div>
         </article>
 
@@ -159,6 +185,7 @@
           <div class="rcard__body">
             <h3>Faster coastal storm forecasting</h3>
             <p>A GPU port of XBeach combined with a learned, physics-constrained correction, so that a coarse grid can do the work of a finer one. Part of an ONR-supported project with Dr. Wencheng Jin and Deltares.</p>
+            <button class="rcard__toggle" type="button" aria-expanded="false">Show diagram</button>
             <p class="rcard__links"><a href="AGU26_poster.pdf" target="_blank" rel="noopener">AGU26 poster</a><a href="news.html#talks">Talk and poster news</a></p>
           </div>
         </article>
@@ -180,26 +207,12 @@
           <div class="rcard__body">
             <h3>Cyber-attack detection for wind turbines</h3>
             <p>Physics-informed learning for finding stealthy, long-term attacks on SCADA data, using ODE turbine models to generate training data and to test detectors against attacks designed to look normal.</p>
+            <button class="rcard__toggle" type="button" aria-expanded="false">Show diagram</button>
             <p class="rcard__links"><a href="https://doi.org/10.1109/BigData66926.2025.11401718" target="_blank" rel="noopener">IEEE BigData 2025</a><a href="publications.html">All publications</a></p>
           </div>
         </article>
 
       </div>
-    </section>
-
-    <section class="section panel" id="figures">
-      <h2>Figures from published work</h2>
-      <div class="figs">
-        <figure>
-          <img src="fig_sgs_framework.jpg" alt="Diagram of the classify-then-regress machine learning framework for sub-grid-scale stress" data-zoom loading="lazy">
-          <figcaption>Classify-then-regress framework. Strain and rotation invariants are embedded in the input, a classifier separates regions of strong energy transfer, and a regression model predicts the Smagorinsky coefficient there. From Hasan, Yu and Oates, <i>Int. J. Numer. Methods Fluids</i> (2026).</figcaption>
-        </figure>
-        <figure>
-          <img src="fig_sgs_spectra.jpg" alt="Kinetic energy spectra of hurricane boundary layer LES data before and after Gaussian filtering" data-zoom loading="lazy">
-          <figcaption>Kinetic energy spectra of the high-resolution simulation data before and after Gaussian filtering, with the &minus;5/3 slope for reference. From Hasan, Yu and Oates, <i>Int. J. Numer. Methods Fluids</i> (2026).</figcaption>
-        </figure>
-      </div>
-      <p class="figs__more"><a href="https://doi.org/10.1002/fld.70097" target="_blank" rel="noopener">Read the paper</a></p>
     </section>
 
     <section class="section panel" id="selected">
@@ -305,6 +318,10 @@
           </div>
         </div>
 
+      </div>
+      <details class="more">
+        <summary>Earlier roles</summary>
+        <div class="facts">
         <div class="fact">
           <div class="fact__meta">Jan 2020 – Jun 2022</div>
           <div>
@@ -329,7 +346,8 @@
           </div>
         </div>
 
-      </div>
+        </div>
+      </details>
     </section>
 
     <section class="section panel" id="skills">
@@ -351,6 +369,10 @@
           <div class="fact__meta">Deep learning</div>
           <ul class="tags"><li>PyTorch</li><li>CUDA</li></ul>
         </div>
+      </div>
+      <details class="more">
+        <summary>More tools</summary>
+        <div class="facts">
         <div class="fact skill-row">
           <div class="fact__meta">CFD and PDE models</div>
           <ul class="tags"><li>WRF</li><li>NUMA</li><li>ANSYS Fluent</li><li>COMSOL</li><li>OpenFAST</li><li>CFDship-Iowa</li></ul>
@@ -367,7 +389,8 @@
           <div class="fact__meta">Tools</div>
           <ul class="tags"><li>LaTeX</li><li>Git</li><li>GitHub</li></ul>
         </div>
-      </div>
+        </div>
+      </details>
     </section>
 
   </main>
@@ -387,6 +410,6 @@
 
 <button class="to-top" type="button" aria-label="Back to top"><i class="fas fa-arrow-up" aria-hidden="true"></i></button>
 
-<script src="site.js?v=3"></script>
+<script src="site.js?v=4"></script>
 </body>
 </html>

@@ -1055,3 +1055,58 @@ figcaption {
 .figs figcaption { margin-top: 10px; font-size: 0.88rem; color: var(--ink-dim); line-height: 1.5; }
 .figs__more { margin: 18px 0 0; font-size: 0.9rem; }
 @media (max-width: 760px) { .figs { grid-template-columns: 1fr; } }
+.rcard__figs { grid-column: 1 / -1; }
+
+/* Collapsible blocks */
+.more { margin-top: 14px; }
+.more > summary {
+  display: inline-flex; align-items: center; gap: 8px; cursor: pointer; list-style: none;
+  padding: 6px 14px; border: 1px solid var(--line); border-radius: 100px;
+  color: var(--ink-dim); font-size: 0.88rem; transition: all .15s ease;
+}
+.more > summary::-webkit-details-marker { display: none; }
+.more > summary::after { content: "+"; color: var(--accent-text); font-weight: 600; }
+.more[open] > summary::after { content: "\2212"; }
+.more > summary:hover { color: var(--ink); border-color: #454545; }
+.more > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.more > .facts, .more > .figs { margin-top: 18px; }
+.rcard .more { margin-top: 10px; }
+.rcard__body { min-width: 0; }
+
+/* Jump bar (home) */
+.jump {
+  position: sticky; top: var(--bar-h); z-index: 20;
+  background: rgba(18,18,18,.92); backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line-soft);
+}
+.jump__inner {
+  max-width: var(--shell); margin: 0 auto; padding: 0 24px;
+  display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none;
+}
+.jump__inner::-webkit-scrollbar { display: none; }
+.jump a {
+  flex: none; padding: 11px 12px; font-size: 0.88rem; color: var(--ink-dim);
+  text-decoration: none; border-bottom: 2px solid transparent; transition: color .15s ease;
+}
+.jump a:hover { color: var(--ink); }
+.jump a.is-current { color: var(--accent-text); border-bottom-color: var(--accent); }
+@media (max-width: 560px) { .jump__inner { padding-inline: 10px; } }
+
+/* Phones: lighter research cards and a shorter Latest list */
+.rcard__toggle { display: none; }
+@media (max-width: 700px) {
+  .rcard .sch { display: none; }
+  .rcard.is-open .sch { display: block; margin-bottom: 4px; }
+  .rcard__toggle {
+    display: inline-block; margin: 0 0 12px; padding: 5px 12px; font: inherit; font-size: 0.85rem;
+    color: var(--ink-dim); background: transparent; border: 1px solid var(--line); border-radius: 100px; cursor: pointer;
+  }
+  .rcard__toggle:hover { color: var(--ink); border-color: #454545; }
+}
+@media (max-width: 560px) { .latest__item:nth-child(n+3) { display: none; } }
+
+/* The jump bar takes a second row under the top bar on the home page */
+html:has(.jump) { scroll-padding-top: calc(var(--bar-h) + 70px); }
+@media (min-width: 941px) and (min-height: 820px) {
+  .jump ~ .layout .rail { top: calc(var(--bar-h) + 64px); }
+}

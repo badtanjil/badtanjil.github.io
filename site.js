@@ -386,4 +386,36 @@
       })
       .catch(function () { /* leave the strip hidden */ });
   }
+
+  /* --- Home: jump bar highlight, and diagram toggle on phones -- */
+  var jump = document.querySelector('.jump');
+
+  if (jump) {
+    var jlinks = Array.prototype.slice.call(jump.querySelectorAll('a'));
+    var targets2 = jlinks.map(function (a) { return document.querySelector(a.getAttribute('href')); })
+                         .filter(Boolean);
+    var current = function () {
+      var line = window.innerHeight * 0.3, id = null;
+      targets2.forEach(function (t) { if (t.getBoundingClientRect().top <= line) id = t.id; });
+      jlinks.forEach(function (a) {
+        var on = a.getAttribute('href') === '#' + id;
+        a.classList.toggle('is-current', on);
+        if (on && jump.scrollWidth > jump.clientWidth) {
+          var box = jump.querySelector('.jump__inner');
+          box.scrollLeft = a.offsetLeft - 40;
+        }
+      });
+    };
+    window.addEventListener('scroll', current, { passive: true });
+    current();
+  }
+
+  document.querySelectorAll('.rcard__toggle').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var card = btn.closest('.rcard');
+      var open = card.classList.toggle('is-open');
+      btn.setAttribute('aria-expanded', String(open));
+      btn.textContent = open ? 'Hide diagram' : 'Show diagram';
+    });
+  });
 })();
