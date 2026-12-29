@@ -291,48 +291,109 @@
     });
   }
 
-  /* --- Hero vortex: slow differential rotation + gentle parallax */
+  /* --- Hero vortex: particles advected by a hurricane-like flow - */
   var flow = document.querySelector('.hero__flow');
 
-  if (flow && !reduceMotion) {
-    var rings = Array.prototype.slice.call(flow.querySelectorAll('ellipse'));
-    var group = flow.querySelector('g');
-    var base = rings.map(function (el) {
-      var m = (el.getAttribute('transform') || '').match(/rotate\(([-\d.]+)\)/);
-      return m ? parseFloat(m[1]) : 0;
-    });
-    var origin = group.getAttribute('transform') || '';
-    var px = 0, py = 0, tx = 0, ty = 0, start = null, raf = 0, onScreen = true;
+  if (flow && !reduceMotion && window.innerWidth > 700) {
+    var hero = flow.parentElement;
+    var cv = document.createElement('canvas');
+    cv.className = 'hero__canvas';
+    cv.setAttribute('aria-hidden', 'true');
+    hero.insertBefore(cv, flow.nextSibling);
+    flow.classList.add('is-replaced');
+    var ctx = cv.getContext('2d');
 
+    var W = 0, H = 0, dpr = 1, cx = 0, cy = 0, core = 70;
+    var parts = [], raf = 0, last = 0, onScreen = true;
+    var mouse = { x: 0, y: 0, on: 0, target: 0 };
+
+    var spawn = function (p, fresh) {
+      var r = Math.pow(Math.random(), 0.75) * Math.min(W * 0.46, 520);
+      var a = Math.random() * Math.PI * 2;
+      p.x = cx + Math.cos(a) * r;
+      p.y = cy + Math.sin(a) * r * 0.78;
+      p.px = p.x; p.py = p.y;
+      p.life = 0;
+      p.max = 4 + Math.random() * 6;
+      if (fresh) p.life = Math.random() * p.max;
+      return p;
+    };
+
+    var resize = function () {
+      var b = hero.getBoundingClientRect();
+      W = b.width; H = b.height;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      cv.style.width = W + 'px'; cv.style.height = H + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cx = W * 0.78; cy = H * 0.46; core = Math.max(46, H * 0.19);
+      var n = Math.min(900, Math.round(W * H / 700));
+      while (parts.length < n) parts.push(spawn({}, true));
+      parts.length = n;
+      ctx.clearRect(0, 0, W, H);
+    };
+
+    // Lamb-Oseen-like vortex, spiralling slightly inward, plus a weak
+    // counter-rotating vortex that follows the cursor.
+    var VEL = 105;
+    var velocity = function (x, y, out) {
+      var dx = x - cx, dy = (y - cy) / 0.78, r2 = dx * dx + dy * dy + 1;
+      var k = VEL * 2 * core / (r2 / core + core);          // ~ V r/(r^2+c^2) shape
+      out.u = -dy * k / core * 0.5 - dx * k / core * 0.09;
+      out.v = (dx * k / core * 0.5 - dy * k / core * 0.09) * 0.78;
+      if (mouse.on > 0.01) {
+        var mx = x - mouse.x, my = y - mouse.y, m2 = mx * mx + my * my + 1, c2 = 55 * 55;
+        var g = 2600 * mouse.on / (m2 + c2);
+        out.u += my * g; out.v -= mx * g;
+      }
+    };
+
+    var vel = { u: 0, v: 0 };
     var frame = function (now) {
-      if (start === null) start = now;
-      var t = (now - start) / 1000;
-      // Inner rings turn faster than outer ones, like a real vortex.
-      rings.forEach(function (el, i) {
-        var rate = 3.2 / (1 + i * 0.45);          // degrees per second
-        el.setAttribute('transform', 'rotate(' + (base[i] + t * rate).toFixed(2) + ')');
-      });
-      px += (tx - px) * 0.04; py += (ty - py) * 0.04;
-      group.setAttribute('transform', origin + ' translate(' + px.toFixed(1) + ' ' + py.toFixed(1) + ')');
+      var dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now;
+      mouse.on += (mouse.target - mouse.on) * 0.06;
+
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.fillStyle = 'rgba(0,0,0,0.12)';
+      ctx.fillRect(0, 0, W, H);
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.lineWidth = 1.5;
+
+      for (var i = 0; i < parts.length; i++) {
+        var p = parts[i];
+        p.life += dt;
+        velocity(p.x, p.y, vel);
+        p.px = p.x; p.py = p.y;
+        p.x += vel.u * dt; p.y += vel.v * dt;
+
+        var sp = Math.sqrt(vel.u * vel.u + vel.v * vel.v);
+        var env = Math.sin(Math.PI * Math.min(1, p.life / p.max));
+        var alpha = env * Math.min(1, 0.45 + sp / 110);
+        ctx.strokeStyle = 'rgba(' + (30 + Math.min(110, sp)) + ',' + (120 + Math.min(80, sp)) + ',255,' + alpha.toFixed(3) + ')';
+        ctx.beginPath(); ctx.moveTo(p.px, p.py); ctx.lineTo(p.x, p.y); ctx.stroke();
+
+        if (p.life > p.max || p.x < -20 || p.x > W + 20 || p.y < -20 || p.y > H + 20) spawn(p, false);
+      }
       raf = requestAnimationFrame(frame);
     };
 
     var run = function () {
       var want = onScreen && !document.hidden;
-      if (want && !raf) raf = requestAnimationFrame(frame);
+      if (want && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
       if (!want && raf) { cancelAnimationFrame(raf); raf = 0; }
     };
 
+    resize();
+    var rt = 0;
+    window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(resize, 150); });
     document.addEventListener('visibilitychange', run);
-    new IntersectionObserver(function (es) { onScreen = es[0].isIntersecting; run(); }).observe(flow);
+    new IntersectionObserver(function (es) { onScreen = es[0].isIntersecting; run(); }).observe(hero);
 
-    var hero = flow.parentElement;
     hero.addEventListener('pointermove', function (e) {
       var r = hero.getBoundingClientRect();
-      tx = ((e.clientX - r.left) / r.width - 0.5) * -26;
-      ty = ((e.clientY - r.top) / r.height - 0.5) * -16;
+      mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; mouse.target = 1;
     });
-    hero.addEventListener('pointerleave', function () { tx = 0; ty = 0; });
+    hero.addEventListener('pointerleave', function () { mouse.target = 0; });
     run();
   }
 

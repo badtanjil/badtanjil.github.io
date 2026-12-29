@@ -1110,3 +1110,12 @@ html:has(.jump) { scroll-padding-top: calc(var(--bar-h) + 70px); }
 @media (min-width: 941px) and (min-height: 820px) {
   .jump ~ .layout .rail { top: calc(var(--bar-h) + 64px); }
 }
+
+/* Hero particle flow replaces the static rings once the canvas is running */
+.hero__flow.is-replaced { display: none; }
+.hero__canvas {
+  position: absolute; inset: 0; pointer-events: none;
+  -webkit-mask-image: radial-gradient(58% 128% at 78% 46%, #000 0%, rgba(0,0,0,.7) 55%, transparent 94%);
+          mask-image: radial-gradient(58% 128% at 78% 46%, #000 0%, rgba(0,0,0,.7) 55%, transparent 94%);
+}
+@media (max-width: 700px) { .hero__canvas { display: none; } }
